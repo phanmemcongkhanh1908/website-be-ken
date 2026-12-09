@@ -1,0 +1,10 @@
+{
+  "name": "Bé Ken – Hành trình 365 ngày",
+  "short_name": "Bé Ken",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fff8fa",
+  "theme_color": "#fff1f5",
+  "description": "Hành trình 365 ngày đầu đời của Bé Ken",
+  "icons": []
+}

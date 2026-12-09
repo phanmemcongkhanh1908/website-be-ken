@@ -12,3 +12,16 @@ nav{display:flex;gap:28px;align-items:center;max-width:1180px;margin:auto;font-s
 .music-player{position:fixed;z-index:8;right:18px;bottom:18px;display:flex;align-items:center;gap:9px;width:min(560px,calc(100vw - 24px));padding:10px 12px;background:#fffdfef2;border:1px solid #efd8e1;border-radius:18px;box-shadow:0 10px 35px #392b3922;backdrop-filter:blur(12px)}
 .music-player button{width:34px;height:34px;flex:0 0 34px;border:1px solid #efd8e1;border-radius:50%;background:#fff;color:#a85e7b;font-size:21px;cursor:pointer}.music-player button:disabled{opacity:.35;cursor:not-allowed}.music-player .music-toggle{width:40px;height:40px;flex-basis:40px;background:#d9829f;color:white;border:0;font-size:22px}.music-player .music-toggle[aria-pressed="true"]{background:#9c6480}.music-meta{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}.music-meta strong{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.music-meta span{font-size:10px;color:#8d7d88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.music-player select{max-width:125px;min-width:80px;border:1px solid #efd8e1;border-radius:9px;padding:7px 5px;background:white;color:#654b5b;font-size:10px}.music-volume{display:flex;align-items:center;gap:4px;color:#a85e7b;font-size:12px}.music-volume input{width:65px;accent-color:#d9829f}
 @media(max-width:520px){.music-player{right:8px;bottom:8px;gap:5px;padding:8px}.music-player select{max-width:85px}.music-volume input{width:42px}.music-meta strong{font-size:10px}.music-meta span{font-size:9px}}
+
+/* v2.4: multi-file drag-and-drop upload */
+.admin .drop-zone{position:relative;display:flex;min-height:142px;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:18px;border:2px dashed #d9a4b5;border-radius:14px;background:#fff8fa;color:var(--ink);text-align:center;cursor:pointer;transition:.18s ease}
+.admin .drop-zone.drag-over{border-color:#c65f85;background:#ffeef4;transform:scale(1.005)}
+.admin .drop-zone .drop-icon{font-size:28px;color:#c66e8c}
+.admin .drop-zone strong{font-size:14px}
+.admin .drop-zone span:not(.drop-icon),.admin .drop-zone small{color:var(--muted);font-size:12px}
+.admin .drop-zone input[type=file]{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.admin .selected-files{font-size:12px;color:var(--muted);padding:8px 2px;overflow-wrap:anywhere}
+.admin .check-line{display:flex;align-items:center;gap:8px}
+.admin .check-line input{width:auto}
+.admin .media-type-icon{display:grid;place-items:center;width:75px;height:65px;border-radius:7px;background:#f8edf1;font-size:26px}
+@media(max-width:700px){.admin .media-type-icon{width:60px;height:55px}}

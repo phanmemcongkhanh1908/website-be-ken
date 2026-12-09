@@ -72,3 +72,14 @@ Service worker cache vỏ giao diện và tệp tĩnh. Dữ liệu Supabase và 
 - Khi người xem phát video trong trang, nhạc nền tạm dừng để tránh chồng âm.
 - Chạy `supabase-schema-v2.3.sql` trong Supabase SQL Editor để tạo bảng danh sách nhạc và cập nhật MIME cho bucket `ken-media`.
 - Chỉ tải lên tệp nhạc mà gia đình có quyền sử dụng/phát công khai.
+
+
+## Cập nhật phiên bản 2.4 – Quản trị media và tải nhiều tệp
+
+- Tab **Timeline 365 ngày** chỉ nhận ảnh và tự đưa ảnh mới vào hành trình.
+- Tab **Video** chỉ nhận video.
+- Tab **Toàn bộ media** là thư viện tổng hợp ảnh/video; ảnh chỉ xuất hiện trên timeline nếu bật tùy chọn.
+- Tab **Nhạc nền** quản lý riêng danh sách bài hát.
+- Các mục tải lên hỗ trợ chọn nhiều tệp cùng lúc hoặc kéo thả nhiều tệp.
+- Khi tải nhiều tệp, tiêu đề mặc định lấy từ tên tệp; ngày/nhãn/chú thích áp dụng chung theo biểu mẫu (chú thích chỉ áp dụng nếu tải một tệp).
+- Thứ tự phát/hiển thị tăng theo bước 10 từ số thứ tự bắt đầu.

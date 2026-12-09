@@ -121,19 +121,33 @@ async function renderAdmin(tab){
  const c=$("#admin-content");c.innerHTML='<p class="muted">Đang tải…</p>';
  let rows;try{rows=await fetchAdmin()}catch(e){c.textContent=e.message;return;}
  const filtered=rows.filter(x=>tab==="timeline"?x.media_type==="image"&&x.show_timeline:tab==="videos"?x.media_type==="video":true);
- c.innerHTML=`<form id="media-form"><h3>${tab==="timeline"?"Thêm dấu mốc timeline":tab==="videos"?"Thêm video":"Thêm ảnh/video"}</h3>
- <label>Tệp tải lên</label><input id="up-file" type="file" accept="image/*,video/*" required>
- <div class="row2"><div><label>Tên / tiêu đề</label><input id="up-title" required placeholder="Ví dụ: Ken tròn 1 tháng"></div><div><label>Số thứ tự</label><input id="up-order" type="number" value="10" step="1"></div></div>
- <div class="row2"><div><label>Ngày dấu mốc</label><input id="up-date" type="date"></div><div><label>Nhãn ngày</label><input id="up-label" placeholder="Ngày đầu tiên / 1 tháng tuổi"></div></div>
- <label>Chú thích</label><textarea id="up-caption" placeholder="Viết vài dòng về khoảnh khắc này…"></textarea>
- <label><input id="up-timeline" type="checkbox" checked style="width:auto"> Đưa ảnh vào timeline (ảnh)</label>
- <label><input id="up-published" type="checkbox" checked style="width:auto"> Xuất bản công khai</label>
- <button class="primary" type="submit">Tải lên và lưu</button><span id="up-status" class="status"></span></form>
- <h3>Danh sách quản lý</h3><div class="admin-list">${filtered.map(x=>`<div class="admin-item" draggable="true" data-drag-id="${x.id}">${x.media_type==="image"?`<img src="${esc(x.public_url)}">`:'<div>🎬 Video</div>'}<div><strong>${esc(x.title)}</strong><small>Thứ tự: ${x.sort_order} · ${esc(x.milestone_date||"Không đặt ngày")} · ${x.is_published?"Đã xuất bản":"Đang ẩn"}</small><small>${esc(x.caption||"")}</small></div><div><button class="secondary" data-edit="${x.id}">Sửa</button><button class="secondary" data-hide="${x.id}">${x.is_published?"Ẩn":"Xuất bản"}</button><button class="secondary" data-del="${x.id}">Xóa</button></div></div>`).join("")||'<div class="empty">Chưa có nội dung.</div>'}</div>
+ const isTimeline=tab==="timeline", isVideo=tab==="videos";
+ const accept=isTimeline?"image/*":isVideo?"video/*":"image/*,video/*";
+ const heading=isTimeline?"Thêm dấu mốc hành trình":isVideo?"Thêm video":"Thêm vào thư viện media";
+ const helper=isTimeline?"Chỉ nhận ảnh. Ảnh tải lên tại đây sẽ được đưa vào Timeline 365 ngày.":isVideo?"Chỉ nhận video. Có thể chọn nhiều video cùng lúc.":"Chọn hoặc kéo thả một hay nhiều ảnh/video. Ảnh chỉ vào timeline khi bật tùy chọn tương ứng.";
+ c.innerHTML=`<form id="media-form" class="upload-form">
+ <h3>${heading}</h3><p class="muted">${helper}</p>
+ <label class="drop-zone" id="media-drop" for="up-file"><span class="drop-icon">⇧</span><strong>Kéo thả tệp vào đây</strong><span>hoặc nhấn để chọn từ thiết bị</span><small>Cho phép chọn nhiều tệp cùng lúc · ${isTimeline?"Ảnh":isVideo?"Video":"Ảnh và video"}</small><input id="up-file" type="file" accept="${accept}" multiple required></label>
+ <div class="selected-files" id="selected-files">Chưa chọn tệp.</div>
+ <div class="row2"><div><label>Tên / tiêu đề (áp dụng khi chỉ chọn 1 tệp)</label><input id="up-title" placeholder="Để trống sẽ lấy tên tệp"></div><div><label>Số thứ tự bắt đầu</label><input id="up-order" type="number" value="10" step="1"></div></div>
+ <div class="row2"><div><label>Ngày dấu mốc (áp dụng cho ảnh timeline)</label><input id="up-date" type="date"></div><div><label>Nhãn ngày</label><input id="up-label" placeholder="Ngày đầu tiên / 1 tháng tuổi"></div></div>
+ <label>Chú thích (áp dụng khi chỉ chọn 1 tệp)</label><textarea id="up-caption" placeholder="Viết vài dòng về khoảnh khắc này…"></textarea>
+ ${!isVideo?'<label class="check-line"><input id="up-timeline" type="checkbox" '+(isTimeline?'checked disabled':'checked')+'> Đưa ảnh vào timeline (chỉ áp dụng cho ảnh)</label>':''}
+ <label class="check-line"><input id="up-published" type="checkbox" checked> Xuất bản công khai</label>
+ <button class="primary" type="submit">Tải lên tất cả tệp đã chọn</button><span id="up-status" class="status" aria-live="polite"></span></form>
+ <h3>${isTimeline?"Các dấu mốc trong hành trình":isVideo?"Danh sách video":"Thư viện ảnh và video"} (${filtered.length})</h3>
+ <p class="muted">Kéo thả từng mục trong danh sách để thay đổi thứ tự hiển thị.</p>
+ <div class="admin-list">${filtered.map(x=>`<div class="admin-item" draggable="true" data-drag-id="${x.id}">${x.media_type==="image"?`<img src="${esc(x.public_url)}">`:'<div class="media-type-icon">🎬</div>'}<div><strong>${esc(x.title)}</strong><small>${x.media_type==="image"?"Ảnh":"Video"} · Thứ tự: ${x.sort_order} · ${esc(x.milestone_date||"Không đặt ngày")} · ${x.is_published?"Đã xuất bản":"Đang ẩn"}${x.show_timeline?" · Có trong timeline":""}</small><small>${esc(x.caption||"")}</small></div><div><button class="secondary" data-edit="${x.id}">Sửa</button><button class="secondary" data-hide="${x.id}">${x.is_published?"Ẩn":"Xuất bản"}</button><button class="secondary" data-del="${x.id}">Xóa</button></div></div>`).join("")||'<div class="empty">Chưa có nội dung trong mục này.</div>'}</div>
  <button class="secondary" id="backup-btn">Xuất backup metadata JSON</button>`;
+ const fileInput=c.querySelector("#up-file"), drop=c.querySelector("#media-drop"), selected=c.querySelector("#selected-files");
+ const showFiles=()=>{const fs=[...fileInput.files];selected.textContent=fs.length?`Đã chọn ${fs.length} tệp: `+fs.map(f=>f.name).join(", "):"Chưa chọn tệp.";};
+ fileInput.addEventListener("change",showFiles);
+ ["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("drag-over")}));
+ ["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("drag-over")}));
+ drop.addEventListener("drop",e=>{const files=[...e.dataTransfer.files];const valid=files.filter(f=>isTimeline?f.type.startsWith("image/"):isVideo?f.type.startsWith("video/"):(f.type.startsWith("image/")||f.type.startsWith("video/")));if(!valid.length){alert(isTimeline?"Mục Timeline chỉ nhận tệp ảnh.":isVideo?"Mục Video chỉ nhận tệp video.":"Chỉ nhận ảnh và video.");return;}const dt=new DataTransfer();valid.forEach(f=>dt.items.add(f));fileInput.files=dt.files;showFiles();});
  c.querySelector("#media-form").onsubmit=uploadMedia;
- c.querySelectorAll("[data-hide]").forEach(b=>b.onclick=async()=>{const x=rows.find(r=>r.id===b.dataset.hide);await sb.from("media_assets").update({is_published:!x.is_published}).eq("id",x.id);renderAdmin(tab);loadMedia()});
- c.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(!confirm("Xóa media và file trên Storage?"))return;const x=rows.find(r=>r.id===b.dataset.del);const {error:e}=await sb.storage.from(cfg.mediaBucket).remove([x.storage_path]);if(e){alert(e.message);return;}await sb.from("media_assets").delete().eq("id",x.id);renderAdmin(tab);loadMedia()});
+ c.querySelectorAll("[data-hide]").forEach(b=>b.onclick=async()=>{const x=rows.find(r=>r.id===b.dataset.hide);const {error}=await sb.from("media_assets").update({is_published:!x.is_published}).eq("id",x.id);if(error)alert(error.message);else{renderAdmin(tab);loadMedia()}});
+ c.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(!confirm("Xóa media và file trên Storage?"))return;const x=rows.find(r=>r.id===b.dataset.del);const {error:e}=await sb.storage.from(cfg.mediaBucket).remove([x.storage_path]);if(e){alert(e.message);return;}const {error}=await sb.from("media_assets").delete().eq("id",x.id);if(error){alert(error.message);return;}renderAdmin(tab);loadMedia()});
  c.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>editMedia(rows.find(r=>r.id===b.dataset.edit),tab));
  c.querySelector("#backup-btn").onclick=()=>downloadJSON(rows);
  let dragged=null;
@@ -145,23 +159,37 @@ async function renderAdmin(tab){
    ev.preventDefault();const target=card.dataset.dragId;if(!dragged||dragged===target)return;
    const ordered=[...c.querySelectorAll("[data-drag-id]")].map(el=>el.dataset.dragId);
    const from=ordered.indexOf(dragged),to=ordered.indexOf(target);ordered.splice(to,0,ordered.splice(from,1)[0]);
-   const updates=ordered.map((id,i)=>sb.from("media_assets").update({sort_order:(i+1)*10}).eq("id",id));
-   const results=await Promise.all(updates);const failed=results.find(r=>r.error);
+   const results=await Promise.all(ordered.map((id,i)=>sb.from("media_assets").update({sort_order:(i+1)*10}).eq("id",id)));
+   const failed=results.find(r=>r.error);
    if(failed)alert("Không lưu được thứ tự: "+failed.error.message);else{await loadMedia();renderAdmin(tab)}
   });
  });
 }
 async function uploadMedia(e){
- e.preventDefault();const file=$("#up-file").files[0],status=$("#up-status");if(!file)return;
- const type=file.type.startsWith("video/")?"video":"image";if(type==="video"&&file.size>(cfg.maxVideoMB||50)*1024*1024){status.textContent="Video vượt quá giới hạn "+(cfg.maxVideoMB||50)+" MB.";return;}
- const ext=(file.name.split(".").pop()||"bin").replace(/[^a-z0-9]/gi,"").toLowerCase();const path=`${type}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
- status.textContent="Đang tải file lên Storage…";
- const up=await sb.storage.from(cfg.mediaBucket).upload(path,file,{upsert:false,contentType:file.type});if(up.error){status.textContent=up.error.message;return;}
- const {data:{publicUrl}}=sb.storage.from(cfg.mediaBucket).getPublicUrl(path);
- const row={media_type:type,title:$("#up-title").value.trim(),caption:$("#up-caption").value.trim(),sort_order:Number($("#up-order").value)||0,milestone_date:$("#up-date").value||null,day_label:$("#up-label").value.trim(),show_timeline:type==="image"&&$("#up-timeline").checked,is_published:$("#up-published").checked,storage_path:path,public_url:publicUrl,content_type:file.type,file_size:file.size};
- const ins=await sb.from("media_assets").insert(row);
- if(ins.error){await sb.storage.from(cfg.mediaBucket).remove([path]);status.textContent="Lưu metadata lỗi, file vừa tải đã được dọn: "+ins.error.message;return;}
- status.textContent="Đã tải lên và lưu thành công.";e.target.reset();$("#up-order").value=10;await loadMedia();renderAdmin(type==="video"?"videos":"timeline");
+ e.preventDefault();const files=[...$("#up-file").files],status=$("#up-status");if(!files.length)return;
+ const tab=$("#up-file").accept==="image/*"?"timeline":$("#up-file").accept==="video/*"?"videos":"all";
+ const titleInput=$("#up-title").value.trim(),caption=$("#up-caption").value.trim(),baseOrder=Number($("#up-order").value)||10;
+ const timelineBox=$("#up-timeline"),published=$("#up-published").checked,date=$("#up-date").value||null,label=$("#up-label").value.trim();
+ const maxVideo=(cfg.maxVideoMB||50)*1024*1024;let done=0,errors=[];
+ for(const file of files){
+  const type=file.type.startsWith("video/")?"video":file.type.startsWith("image/")?"image":"";
+  if(!type||(tab==="timeline"&&type!=="image")||(tab==="videos"&&type!=="video")){errors.push(file.name+": sai định dạng");continue;}
+  if(type==="video"&&file.size>maxVideo){errors.push(file.name+": video vượt "+(cfg.maxVideoMB||50)+" MB");continue;}
+  if(type==="image"&&file.size>maxVideo){errors.push(file.name+": ảnh vượt giới hạn 50 MB");continue;}
+  const ext=(file.name.split(".").pop()||"bin").replace(/[^a-z0-9]/gi,"").toLowerCase();
+  const path=`${type}/${Date.now()}-${crypto.randomUUID()}.${ext}`;
+  status.textContent=`Đang tải ${done+1}/${files.length}: ${file.name}`;
+  const up=await sb.storage.from(cfg.mediaBucket).upload(path,file,{upsert:false,contentType:file.type});
+  if(up.error){errors.push(file.name+": "+up.error.message);continue;}
+  const {data:{publicUrl}}=sb.storage.from(cfg.mediaBucket).getPublicUrl(path);
+  const cleanName=file.name.replace(/\.[^.]+$/,"");
+  const row={media_type:type,title:files.length===1&&titleInput?titleInput:cleanName,caption:files.length===1?caption:"",sort_order:baseOrder+done*10,milestone_date:type==="image"&&(tab==="timeline"||timelineBox?.checked)?date:null,day_label:type==="image"&&(tab==="timeline"||timelineBox?.checked)?label:"",show_timeline:type==="image"&&(tab==="timeline"||timelineBox?.checked),is_published:published,storage_path:path,public_url:publicUrl,content_type:file.type,file_size:file.size};
+  const ins=await sb.from("media_assets").insert(row);
+  if(ins.error){await sb.storage.from(cfg.mediaBucket).remove([path]);errors.push(file.name+": "+ins.error.message);continue;}
+  done++;
+ }
+ status.textContent=`Đã tải thành công ${done}/${files.length} tệp.`+(errors.length?" Lỗi: "+errors.join(" | "):"");
+ if(done){await loadMedia();renderAdmin(tab)}
 }
 async function editMedia(x,tab){
  const title=prompt("Tên / tiêu đề:",x.title);if(title===null)return;
@@ -176,26 +204,42 @@ async function renderMusicAdmin(){
  const {data:rows,error}=await sb.from("music_tracks").select("*").order("sort_order",{ascending:true}).order("created_at",{ascending:true});
  if(error){c.innerHTML=`<div class="empty">Chưa có bảng music_tracks hoặc chưa chạy SQL cập nhật v2.3. Chi tiết: ${esc(error.message)}</div>`;return}
  c.innerHTML=`<form id="music-form"><h3>Thêm bài hát / bản nhạc nền</h3>
- <label>Tệp âm thanh (MP3, M4A, OGG, WAV, AAC hoặc WebM)</label><input id="music-file" type="file" accept="audio/*,.mp3,.m4a,.ogg,.wav,.aac" required>
- <div class="row2"><div><label>Tên bài nhạc</label><input id="music-title-input" required placeholder="Ví dụ: Giai điệu tuổi thơ"></div><div><label>Nghệ sĩ / nguồn (không bắt buộc)</label><input id="music-artist-input" placeholder="Tên nghệ sĩ"></div></div>
+ <label class="drop-zone" id="music-drop" for="music-file"><span class="drop-icon">♫</span><strong>Kéo thả tệp nhạc vào đây</strong><span>hoặc nhấn để chọn từ thiết bị</span><small>Hỗ trợ chọn nhiều bài cùng lúc · MP3, M4A, OGG, WAV, AAC</small><input id="music-file" type="file" accept="audio/*,.mp3,.m4a,.ogg,.wav,.aac" multiple required></label><div class="selected-files" id="music-selected-files">Chưa chọn tệp.</div>
+ <div class="row2"><div><label>Tên bài nhạc (áp dụng khi chỉ chọn 1 tệp)</label><input id="music-title-input" placeholder="Để trống sẽ lấy tên tệp"></div><div><label>Nghệ sĩ / nguồn (không bắt buộc)</label><input id="music-artist-input" placeholder="Tên nghệ sĩ"></div></div>
  <div class="row2"><div><label>Thứ tự phát</label><input id="music-order" type="number" value="10" step="1"></div><div><label>Trạng thái</label><select id="music-published"><option value="true">Công khai</option><option value="false">Ẩn</option></select></div></div>
- <button class="primary" type="submit">Tải nhạc lên</button><span id="music-upload-status" class="status"></span></form>
+ <button class="primary" type="submit">Tải lên tất cả bài nhạc đã chọn</button><span id="music-upload-status" class="status"></span></form>
  <h3>Danh sách phát (${rows.length} bài)</h3><div class="admin-list">${rows.map(t=>`<div class="admin-item"><div style="font-size:28px;text-align:center">♫</div><div><strong>${esc(t.title)}</strong><small>${esc(t.artist||"Không ghi nghệ sĩ")} · Thứ tự: ${t.sort_order} · ${t.is_published?"Đang công khai":"Đang ẩn"}</small><audio controls preload="none" src="${esc(t.public_url)}" style="width:100%;height:30px;margin-top:6px"></audio></div><div><button class="secondary" data-music-edit="${t.id}">Sửa</button><button class="secondary" data-music-toggle="${t.id}">${t.is_published?"Ẩn":"Công khai"}</button><button class="secondary" data-music-del="${t.id}">Xóa</button></div></div>`).join("")||'<div class="empty">Chưa có bài nhạc. Hãy tải tệp âm thanh đầu tiên lên.</div>'}</div>`;
  c.querySelector("#music-form").onsubmit=uploadMusic;
+ const musicInput=c.querySelector("#music-file"),musicDrop=c.querySelector("#music-drop"),musicSelected=c.querySelector("#music-selected-files");
+ const showMusicFiles=()=>{const fs=[...musicInput.files];musicSelected.textContent=fs.length?`Đã chọn ${fs.length} tệp: `+fs.map(f=>f.name).join(", "):"Chưa chọn tệp.";};
+ musicInput.addEventListener("change",showMusicFiles);
+ ["dragenter","dragover"].forEach(ev=>musicDrop.addEventListener(ev,e=>{e.preventDefault();musicDrop.classList.add("drag-over")}));
+ ["dragleave","drop"].forEach(ev=>musicDrop.addEventListener(ev,e=>{e.preventDefault();musicDrop.classList.remove("drag-over")}));
+ musicDrop.addEventListener("drop",e=>{const files=[...e.dataTransfer.files].filter(f=>f.type.startsWith("audio/")||/\.(mp3|m4a|ogg|wav|aac)$/i.test(f.name));if(!files.length){alert("Chỉ nhận tệp âm thanh.");return;}const dt=new DataTransfer();files.forEach(f=>dt.items.add(f));musicInput.files=dt.files;showMusicFiles();});
  c.querySelectorAll("[data-music-toggle]").forEach(b=>b.onclick=async()=>{const t=rows.find(x=>x.id===b.dataset.musicToggle);const {error}=await sb.from("music_tracks").update({is_published:!t.is_published}).eq("id",t.id);if(error)alert(error.message);else{await loadMusic();renderMusicAdmin()}});
  c.querySelectorAll("[data-music-del]").forEach(b=>b.onclick=async()=>{if(!confirm("Xóa bài nhạc này khỏi danh sách?"))return;const t=rows.find(x=>x.id===b.dataset.musicDel);const {error:se}=await sb.storage.from(cfg.mediaBucket).remove([t.storage_path]);if(se){alert(se.message);return}const {error}=await sb.from("music_tracks").delete().eq("id",t.id);if(error)alert(error.message);else{await loadMusic();renderMusicAdmin()}});
  c.querySelectorAll("[data-music-edit]").forEach(b=>b.onclick=async()=>{const t=rows.find(x=>x.id===b.dataset.musicEdit);const title=prompt("Tên bài nhạc:",t.title);if(title===null)return;const artist=prompt("Nghệ sĩ / nguồn:",t.artist||"");if(artist===null)return;const order=Number(prompt("Thứ tự phát:",t.sort_order));if(!Number.isFinite(order))return;const {error}=await sb.from("music_tracks").update({title,artist,sort_order:order}).eq("id",t.id);if(error)alert(error.message);else{await loadMusic();renderMusicAdmin()}});
 }
 async function uploadMusic(e){
- e.preventDefault();const file=$("#music-file").files[0],status=$("#music-upload-status");if(!file)return;
- if(!file.type.startsWith("audio/")&&!/\.(mp3|m4a|ogg|wav|aac)$/i.test(file.name)){status.textContent="Vui lòng chọn tệp âm thanh hợp lệ.";return}
- if(file.size>(cfg.maxMusicMB||50)*1024*1024){status.textContent="Tệp nhạc vượt giới hạn "+(cfg.maxMusicMB||50)+" MB.";return}
- const ext=(file.name.split(".").pop()||"mp3").replace(/[^a-z0-9]/gi,"").toLowerCase();const path=`audio/${Date.now()}-${crypto.randomUUID()}.${ext}`;
- status.textContent="Đang tải nhạc lên…";const up=await sb.storage.from(cfg.mediaBucket).upload(path,file,{upsert:false,contentType:file.type||"audio/mpeg"});if(up.error){status.textContent=up.error.message;return}
- const {data:{publicUrl}}=sb.storage.from(cfg.mediaBucket).getPublicUrl(path);
- const row={title:$("#music-title-input").value.trim(),artist:$("#music-artist-input").value.trim(),sort_order:Number($("#music-order").value)||0,is_published:$("#music-published").value==="true",storage_path:path,public_url:publicUrl,content_type:file.type||"audio/mpeg",file_size:file.size};
- const {error}=await sb.from("music_tracks").insert(row);if(error){await sb.storage.from(cfg.mediaBucket).remove([path]);status.textContent="Không lưu được danh sách nhạc: "+error.message;return}
- status.textContent="Đã thêm nhạc thành công.";e.target.reset();$("#music-order").value=10;await loadMusic();renderMusicAdmin();
+ e.preventDefault();const files=[...$("#music-file").files],status=$("#music-upload-status");if(!files.length)return;
+ const titleInput=$("#music-title-input").value.trim(),artist=$("#music-artist-input").value.trim(),baseOrder=Number($("#music-order").value)||10,published=$("#music-published").value==="true";
+ let done=0,errors=[];
+ for(const file of files){
+  if(!file.type.startsWith("audio/")&&!/\.(mp3|m4a|ogg|wav|aac)$/i.test(file.name)){errors.push(file.name+": không phải tệp âm thanh");continue}
+  if(file.size>(cfg.maxMusicMB||50)*1024*1024){errors.push(file.name+": vượt giới hạn "+(cfg.maxMusicMB||50)+" MB");continue}
+  const ext=(file.name.split(".").pop()||"mp3").replace(/[^a-z0-9]/gi,"").toLowerCase(),path=`audio/${Date.now()}-${crypto.randomUUID()}.${ext}`;
+  status.textContent=`Đang tải ${done+1}/${files.length}: ${file.name}`;
+  const up=await sb.storage.from(cfg.mediaBucket).upload(path,file,{upsert:false,contentType:file.type||"audio/mpeg"});
+  if(up.error){errors.push(file.name+": "+up.error.message);continue}
+  const {data:{publicUrl}}=sb.storage.from(cfg.mediaBucket).getPublicUrl(path);
+  const title=files.length===1&&titleInput?titleInput:file.name.replace(/\.[^.]+$/,"");
+  const row={title,artist,sort_order:baseOrder+done*10,is_published:published,storage_path:path,public_url:publicUrl,content_type:file.type||"audio/mpeg",file_size:file.size};
+  const {error}=await sb.from("music_tracks").insert(row);
+  if(error){await sb.storage.from(cfg.mediaBucket).remove([path]);errors.push(file.name+": "+error.message);continue}
+  done++;
+ }
+ status.textContent=`Đã thêm ${done}/${files.length} bài nhạc.`+(errors.length?" Lỗi: "+errors.join(" | "):"");
+ if(done){await loadMusic();renderMusicAdmin()}
 }
 function downloadJSON(data){const blob=new Blob([JSON.stringify({exported_at:new Date().toISOString(),media_assets:data},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="be-ken-media-backup.json";a.click();URL.revokeObjectURL(a.href)}
 $("#admin-open").onclick=()=>{$("#admin-modal").hidden=false;adminUI()};
