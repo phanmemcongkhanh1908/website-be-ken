@@ -1,7 +1,7 @@
-# Triển khai nhanh
-1. Cấu hình Supabase theo README_VI.md.
-2. Kiểm tra config.js.
-3. Commit toàn bộ thư mục lên GitHub.
-4. Bật GitHub Pages từ nhánh main, thư mục root.
-5. Truy cập URL HTTPS được GitHub Pages cấp.
-6. Thực hiện checklist KIEM_THU_V2.2.md trên thiết bị thật.
+# Triển khai Bé Ken v2.3
+1. Giải nén toàn bộ gói và tải các tệp trong thư mục này lên thư mục gốc của GitHub Pages.
+2. Cập nhật `config.js` bằng Supabase Project URL và anon/publishable key.
+3. Trong Supabase SQL Editor, chạy toàn bộ `supabase-schema-v2.3.sql`.
+4. Tạo tài khoản admin trong Authentication > Users và thêm UUID vào `public.admin_users` như hướng dẫn README.
+5. Mở trang, đăng nhập CMS, thêm nhạc tại tab **♫ Nhạc nền**.
+6. Kiểm tra website qua HTTPS. Không đưa service_role key vào mã nguồn trình duyệt.
