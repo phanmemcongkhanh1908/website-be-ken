@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fff1f5"><meta name="description" content="Hành trình 365 ngày đầu đời của Bé Ken">
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css">
+<title>Bé Ken – Hành trình 365 ngày yêu thương</title>
+</head>
+<body>
+<header class="hero">
+  <nav><a class="brand" href="#">BÉ KEN</a><a href="#timeline">Hành trình</a><a href="#gallery">Khoảnh khắc</a><a href="#videos">Video</a></nav>
+  <div class="hero-inner">
+    <div class="hero-copy"><p class="eyebrow">365 ngày đầu tiên</p><h1>Một năm yêu thương<br><span>cùng Bé Ken</span></h1>
+      <p class="lead">Từng nụ cười, từng bước lớn khôn – gom lại thành hành trình thật đặc biệt.</p>
+      <a class="primary" href="#timeline">Khám phá hành trình</a></div>
+    <div class="hero-art" aria-label="Minh họa em bé"><div class="sun"></div><div class="cloud">♡</div><div class="bear">K</div><div class="stars">✦　✧　✦</div></div>
+  </div>
+  <div class="hero-foot">LỚN LÊN TRONG VÒNG TAY YÊU THƯƠNG</div>
+</header>
+<main>
+<section class="section intro"><p class="eyebrow">OUR LITTLE STORY</p><h2>365 ngày – ngàn điều đáng nhớ</h2><p>Mỗi tấm ảnh là một dấu mốc. Mỗi dấu mốc là một câu chuyện nhỏ của gia đình mình.</p></section>
+<section id="timeline" class="section"><div class="section-head"><div><p class="eyebrow">THE JOURNEY</p><h2>Hành trình 365 ngày</h2></div><span class="muted" id="timeline-count">Đang tải kỷ niệm…</span></div><div id="timeline-list" class="timeline"><div class="empty">Đang tải hành trình từ thư viện…</div></div></section>
+<section id="gallery" class="section gallery-section"><p class="eyebrow">LITTLE MOMENTS</p><h2>Album của Ken</h2><div id="gallery-grid" class="gallery-grid"><div class="empty">Đang tải ảnh…</div></div></section>
+<section id="videos" class="section video-section"><p class="eyebrow">MOVING MEMORIES</p><h2>Những thước phim yêu thương</h2><div id="video-grid" class="video-grid"><div class="empty">Đang tải video…</div></div></section>
+<section class="candle-section" id="candle"><p class="eyebrow">MAKE A WISH</p><h2>Thắp nến mừng sinh nhật Ken</h2><p>Gửi một điều ước thật đẹp đến chàng trai nhỏ.</p>
+  <div class="cake-wrap"><div class="flame off" id="flame" aria-label="Ngọn nến đang cháy"></div><div class="candle"></div><div class="cake"><span>♡</span></div><div id="smoke" class="smoke"></div><div id="confetti" class="confetti"></div></div>
+  <div class="candle-actions"><button id="light-btn" class="primary">Thắp nến</button><button id="blow-btn" class="secondary" disabled>Thổi nến bằng micro</button><button id="touch-btn" class="secondary" disabled>Tắt nến bằng chạm</button></div>
+  <p id="candle-status" class="status" aria-live="polite">Ngọn nến đang chờ được thắp sáng.</p><p id="wish-message" class="wish" hidden>Chúc Bé Ken luôn mạnh khỏe, bình an và lớn lên trong thật nhiều yêu thương! 🎉</p>
+</section>
+</main>
+<footer><strong>BÉ KEN</strong><p>Được tạo nên từ tình yêu của gia đình.</p><button id="admin-open" class="footer-admin">Quản trị gia đình</button></footer>
+<div id="admin-modal" class="modal" hidden><div class="modal-card"><button id="admin-close" class="close">×</button><div id="admin-root"></div></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script>
+</body></html>
