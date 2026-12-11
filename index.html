@@ -13,14 +13,14 @@
     <div class="hero-copy"><p class="eyebrow">365 ngày đầu tiên</p><h1>Một năm yêu thương<br><span>cùng Bé Ken</span></h1>
       <p class="lead">Từng nụ cười, từng bước lớn khôn – gom lại thành hành trình thật đặc biệt.</p>
       <a class="primary" href="#timeline">Khám phá hành trình</a></div>
-    <div class="hero-art" aria-label="Minh họa em bé"><div class="sun"></div><div class="cloud">♡</div><div class="bear">K</div><div class="stars">✦　✧　✦</div></div>
+    <div class="hero-art" aria-label="Ảnh đại diện Bé Ken"><div id="hero-slider" class="hero-slider"><div class="hero-placeholder"><span>♡</span><strong>Bé Ken</strong><small>365 ngày yêu thương</small></div></div><button class="hero-nav hero-prev" id="hero-prev" aria-label="Ảnh trước">‹</button><button class="hero-nav hero-next" id="hero-next" aria-label="Ảnh tiếp theo">›</button><div class="hero-dots" id="hero-dots"></div></div>
   </div>
   <div class="hero-foot">LỚN LÊN TRONG VÒNG TAY YÊU THƯƠNG</div>
 </header>
 <main>
 <section class="section intro"><p class="eyebrow">OUR LITTLE STORY</p><h2>365 ngày – ngàn điều đáng nhớ</h2><p>Mỗi tấm ảnh là một dấu mốc. Mỗi dấu mốc là một câu chuyện nhỏ của gia đình mình.</p></section>
 <section id="timeline" class="section"><div class="section-head"><div><p class="eyebrow">THE JOURNEY</p><h2>Hành trình 365 ngày</h2></div><span class="muted" id="timeline-count">Đang tải kỷ niệm…</span></div><div id="timeline-list" class="timeline"><div class="empty">Đang tải hành trình từ thư viện…</div></div></section>
-<section id="gallery" class="section gallery-section"><p class="eyebrow">LITTLE MOMENTS</p><h2>Album của Ken</h2><div id="gallery-grid" class="gallery-grid"><div class="empty">Đang tải ảnh…</div></div></section>
+<section id="gallery" class="section gallery-section"><p class="eyebrow">LITTLE MOMENTS</p><h2>Album của Ken</h2><div class="gallery-toolbar"><label>Kiểu hiển thị <select id="gallery-mode" aria-label="Chế độ hiển thị album"><option value="grid">Grid · Lưới</option><option value="list">List · Danh sách</option><option value="thumb">Thumb · Ảnh nhỏ</option><option value="masonry">Masonry · So le</option></select></label><button id="slideshow-toggle" class="secondary" type="button">▶ Trình chiếu</button><span id="slideshow-hint" class="muted">Chọn ảnh để xem rõ hơn</span></div><div id="gallery-grid" class="gallery-grid"><div class="empty">Đang tải ảnh…</div></div></section>
 <section id="videos" class="section video-section"><p class="eyebrow">MOVING MEMORIES</p><h2>Những thước phim yêu thương</h2><div id="video-grid" class="video-grid"><div class="empty">Đang tải video…</div></div></section>
 <section class="candle-section" id="candle"><p class="eyebrow">MAKE A WISH</p><h2>Thắp nến mừng sinh nhật Ken</h2><p>Gửi một điều ước thật đẹp đến chàng trai nhỏ.</p>
   <div class="cake-wrap"><div class="flame off" id="flame" aria-label="Ngọn nến đang cháy"></div><div class="candle"></div><div class="cake"><span>♡</span></div><div id="smoke" class="smoke"></div><div id="confetti" class="confetti"></div></div>
@@ -35,9 +35,10 @@
   <select id="music-track-select" aria-label="Chọn bài nhạc" disabled><option>Chưa có danh sách nhạc</option></select>
   <button id="music-prev" type="button" aria-label="Bài trước" disabled>‹</button>
   <button id="music-next" type="button" aria-label="Bài tiếp theo" disabled>›</button>
-  <label class="music-volume" title="Âm lượng"><span>♪</span><input id="music-volume" type="range" min="0" max="1" step="0.05" value="0.35" aria-label="Âm lượng nhạc nền"></label>
+  <label class="music-volume" title="Âm lượng"><span>♪</span><input id="music-volume" type="range" min="0" max="1" step="0.05" value="0.1" aria-label="Âm lượng nhạc nền"></label>
 </aside>
 <footer><strong>BÉ KEN</strong><p>Được tạo nên từ tình yêu của gia đình.</p><button id="admin-open" class="footer-admin">Quản trị gia đình</button></footer>
 <div id="admin-modal" class="modal" hidden><div class="modal-card"><button id="admin-close" class="close">×</button><div id="admin-root"></div></div></div>
+<div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="Xem ảnh và video"><button class="lb-close" id="lb-close" aria-label="Đóng">×</button><button class="lb-nav lb-prev" id="lb-prev" aria-label="Trước">‹</button><div class="lb-stage" id="lb-stage"></div><button class="lb-nav lb-next" id="lb-next" aria-label="Tiếp">›</button><div class="lb-caption" id="lb-caption"></div><div class="lb-tools"><button id="lb-zoom-out" aria-label="Thu nhỏ">−</button><button id="lb-zoom-reset">100%</button><button id="lb-zoom-in" aria-label="Phóng to">+</button></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script><script src="app.js"></script>
 </body></html>

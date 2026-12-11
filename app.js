@@ -13,6 +13,7 @@ async function loadMedia(){
  media=data||[];render();
 }
 let musicTracks=[], musicIndex=-1, musicEnabled=false;
+let galleryItems=[], lightboxIndex=0, lightboxZoom=1, slideshowTimer=null, slideshowEffect="fade", heroSlides=[], heroIndex=0, heroTimer=null;
 const audioEl=()=>$("#background-audio");
 function musicPref(){try{return localStorage.getItem("ken-music-enabled")==="1"}catch{return false}}
 function saveMusicPref(v){try{localStorage.setItem("ken-music-enabled",v?"1":"0")}catch{}}
@@ -31,9 +32,9 @@ async function playMusic(index=musicIndex){
  if(index<0||index>=musicTracks.length)index=0;
  musicIndex=index;const track=musicTracks[index], audio=audioEl();try{localStorage.setItem("ken-music-track",track.id)}catch{}
  if(audio.src!==track.public_url){audio.src=track.public_url;audio.load()}
- audio.volume=Number($("#music-volume").value||0.35);
+ audio.volume=Number($("#music-volume").value||0.1);
  try{await audio.play();musicEnabled=true;saveMusicPref(true);updateMusicUI()}
- catch(e){musicEnabled=false;saveMusicPref(false);updateMusicUI();$("#music-status").textContent="Trình duyệt chặn tự phát. Chạm nút ♫ để phát."}
+ catch(e){musicEnabled=false;updateMusicUI();$("#music-status").textContent="Trình duyệt chặn tự phát. Chạm nút ♫ để phát."}
 }
 async function loadMusic(){
  if(!sb){updateMusicUI();return}
@@ -43,17 +44,17 @@ async function loadMusic(){
  const remembered=(()=>{try{return localStorage.getItem("ken-music-track")}catch{return null}})();
  musicIndex=Math.max(0,musicTracks.findIndex(t=>t.id===remembered));
  updateMusicUI();
- // Browsers generally block audible autoplay. If the visitor previously enabled music,
- // wait for the first real interaction and then attempt playback once.
- if(musicPref()&&musicTracks.length){let attempted=false;const start=()=>{if(attempted)return;attempted=true;document.removeEventListener("pointerdown",start);document.removeEventListener("keydown",start);playMusic(musicIndex)};document.addEventListener("pointerdown",start,{once:true});document.addEventListener("keydown",start,{once:true});$("#music-status").textContent="Chạm vào trang để tiếp tục phát nhạc"}
+ // Try audible autoplay at 10%. If the browser blocks it, retry on first user gesture.
+ const explicitlyOff=(()=>{try{return localStorage.getItem("ken-music-enabled")==="0"}catch{return false}})();
+ if(musicTracks.length&&!explicitlyOff){const audio=audioEl();audio.volume=0.1;musicEnabled=true;playMusic(musicIndex).catch(()=>{});let attempted=false;const start=()=>{if(attempted||explicitlyOff)return;attempted=true;document.removeEventListener("pointerdown",start);document.removeEventListener("keydown",start);playMusic(musicIndex)};document.addEventListener("pointerdown",start,{once:true});document.addEventListener("keydown",start,{once:true});}
 }
 function initMusicPlayer(){
- const audio=audioEl();if(!audio)return;
+ const audio=audioEl();if(!audio)return;try{const saved=localStorage.getItem("ken-music-volume");if(saved!==null){$("#music-volume").value=saved;audio.volume=Number(saved)}else audio.volume=0.1}catch{audio.volume=0.1}
  $("#music-toggle").addEventListener("click",async()=>{if(musicEnabled){audio.pause();musicEnabled=false;saveMusicPref(false);updateMusicUI()}else{musicEnabled=true;saveMusicPref(true);await playMusic(musicIndex)}});
  $("#music-track-select").addEventListener("change",e=>{const i=Number(e.target.value);try{localStorage.setItem("ken-music-track",musicTracks[i]?.id||"")}catch{};if(musicEnabled)playMusic(i);else{musicIndex=i;audio.src=musicTracks[i]?.public_url||"";updateMusicUI()}});
  $("#music-prev").addEventListener("click",()=>{const i=(musicIndex-1+musicTracks.length)%musicTracks.length;try{localStorage.setItem("ken-music-track",musicTracks[i].id)}catch{};playMusic(i)});
  $("#music-next").addEventListener("click",()=>{const i=(musicIndex+1)%musicTracks.length;try{localStorage.setItem("ken-music-track",musicTracks[i].id)}catch{};playMusic(i)});
- $("#music-volume").addEventListener("input",e=>{audio.volume=Number(e.target.value)});
+ $("#music-volume").addEventListener("input",e=>{audio.volume=Number(e.target.value);try{localStorage.setItem("ken-music-volume",String(audio.volume))}catch{}});
  audio.addEventListener("ended",()=>{if(musicTracks.length)playMusic((musicIndex+1)%musicTracks.length)});
  audio.addEventListener("play",updateMusicUI);audio.addEventListener("pause",updateMusicUI);
  document.addEventListener("play",e=>{if(e.target.tagName==="VIDEO"&&!audio.paused){audio.pause();$("#music-status").textContent="Tạm dừng nhạc khi xem video"}},true);
@@ -61,12 +62,36 @@ function initMusicPlayer(){
 function render(){
  const timeline=media.filter(x=>x.media_type==="image"&&x.show_timeline);
  $("#timeline-count").textContent=timeline.length+" dấu mốc";
- $("#timeline-list").innerHTML=timeline.length?timeline.map(x=>`<article class="timeline-item"><div class="memory-card"><img loading="lazy" src="${esc(x.public_url)}" alt="${esc(x.title)}"><div class="memory-body"><div class="memory-date">${esc(dateFmt(x.milestone_date))} · ${esc(x.day_label||"Kỷ niệm")}</div><h3>${esc(x.title)}</h3><p>${esc(x.caption||"Một khoảnh khắc đáng yêu của Ken.")}</p></div></div></article>`).join(""):'<div class="empty">Chưa có dấu mốc được xuất bản. Gia đình có thể thêm trong Quản trị.</div>';
- const imgs=media.filter(x=>x.media_type==="image"&&!x.show_timeline);
- $("#gallery-grid").innerHTML=imgs.length?imgs.map(x=>`<img loading="lazy" src="${esc(x.public_url)}" alt="${esc(x.title)}" title="${esc(x.title)}">`).join(""):'<div class="empty">Album sẽ xuất hiện khi gia đình đăng ảnh.</div>';
+ $("#timeline-list").innerHTML=timeline.length?timeline.map(x=>`<article class="timeline-item"><div class="memory-card"><img class="open-media" data-media-id="${x.id}" loading="lazy" src="${esc(x.public_url)}" alt="${esc(x.title)}"><div class="memory-body"><div class="memory-date">${esc(dateFmt(x.milestone_date))} · ${esc(x.day_label||"Kỷ niệm")}</div><h3>${esc(x.title)}</h3><p>${esc(x.caption||"Một khoảnh khắc đáng yêu của Ken.")}</p></div></div></article>`).join(""):'<div class="empty">Chưa có dấu mốc được xuất bản. Gia đình có thể thêm trong Quản trị.</div>';
+ galleryItems=media.filter(x=>x.media_type==="image"&&!x.show_timeline);
+ const gallery=$("#gallery-grid"),mode=$("#gallery-mode")?.value||"grid";gallery.className="gallery-grid mode-"+mode;
+ gallery.innerHTML=galleryItems.length?galleryItems.map(x=>`<button class="gallery-tile" type="button" data-media-id="${x.id}" aria-label="Xem ${esc(x.title)}"><img loading="lazy" src="${esc(x.public_url)}" alt="${esc(x.title)}"><span>${esc(x.title)}</span></button>`).join(""):'<div class="empty">Album sẽ xuất hiện khi gia đình đăng ảnh.</div>';
  const vids=media.filter(x=>x.media_type==="video");
- $("#video-grid").innerHTML=vids.length?vids.map(x=>`<div class="video-card"><video controls preload="metadata" playsinline src="${esc(x.public_url)}"></video><h3>${esc(x.title)}</h3></div>`).join(""):'<div class="empty">Video yêu thương sẽ được cập nhật tại đây.</div>';
+ $("#video-grid").innerHTML=vids.length?vids.map(x=>`<button class="video-card open-media" data-media-id="${x.id}" type="button"><video muted preload="metadata" playsinline src="${esc(x.public_url)}#t=0.1"></video><h3>${esc(x.title)}</h3><span class="video-open">▶ Xem video</span></button>`).join(""):'<div class="empty">Video yêu thương sẽ được cập nhật tại đây.</div>';
+ document.querySelectorAll("[data-media-id]").forEach(el=>el.addEventListener("click",()=>openLightbox(el.dataset.mediaId)));
 }
+function openLightbox(id){
+ const clicked=media.find(x=>x.id===id);if(!clicked)return;const all=media.filter(x=>x.is_published&&x.media_type===clicked.media_type);lightboxIndex=all.findIndex(x=>x.id===id);if(lightboxIndex<0)return;window.__kenLightboxItems=all;lightboxZoom=1;renderLightbox();$("#lightbox").hidden=false;document.body.classList.add("modal-open");
+}
+function renderLightbox(){
+ const items=window.__kenLightboxItems||[];if(!items.length)return;const x=items[lightboxIndex];const stage=$("#lb-stage");stage.innerHTML=x.media_type==="video"?`<video controls autoplay playsinline src="${esc(x.public_url)}"></video>`:`<img src="${esc(x.public_url)}" alt="${esc(x.title)}" style="transform:scale(${lightboxZoom})">`;
+ $("#lb-caption").textContent=x.title+(x.caption?" · "+x.caption:"");$("#lb-zoom-reset").textContent=Math.round(lightboxZoom*100)+"%";const isVideo=x.media_type==="video";$("#lb-zoom-in").disabled=isVideo;$("#lb-zoom-out").disabled=isVideo;
+}
+function closeLightbox(){const lb=$("#lightbox");if(lb.hidden)return;const v=lb.querySelector("video");if(v)v.pause();lb.hidden=true;$("#lb-stage").innerHTML="";document.body.classList.remove("modal-open")}
+function moveLightbox(delta){const a=window.__kenLightboxItems||[];if(!a.length)return;lightboxIndex=(lightboxIndex+delta+a.length)%a.length;lightboxZoom=1;renderLightbox()}
+function initGallery(){
+ const mode=$("#gallery-mode");try{mode.value=localStorage.getItem("ken-gallery-mode")||"grid"}catch{};mode.addEventListener("change",()=>{try{localStorage.setItem("ken-gallery-mode",mode.value)}catch{};render()});
+ $("#lb-close").onclick=closeLightbox;$("#lb-prev").onclick=()=>moveLightbox(-1);$("#lb-next").onclick=()=>moveLightbox(1);$("#lb-zoom-in").onclick=()=>{lightboxZoom=Math.min(3,lightboxZoom+.25);renderLightbox()};$("#lb-zoom-out").onclick=()=>{lightboxZoom=Math.max(.5,lightboxZoom-.25);renderLightbox()};$("#lb-zoom-reset").onclick=()=>{lightboxZoom=1;renderLightbox()};$("#lightbox").addEventListener("click",e=>{if(e.target.id==="lightbox")closeLightbox()});document.addEventListener("keydown",e=>{if($("#lightbox").hidden)return;if(e.key==="Escape")closeLightbox();if(e.key==="ArrowLeft")moveLightbox(-1);if(e.key==="ArrowRight")moveLightbox(1)});
+ let touchX=0;$("#lb-stage").addEventListener("touchstart",e=>{touchX=e.changedTouches[0].clientX},{passive:true});$("#lb-stage").addEventListener("touchend",e=>{const dx=e.changedTouches[0].clientX-touchX;if(Math.abs(dx)>55)moveLightbox(dx<0?1:-1)},{passive:true});
+ $("#slideshow-toggle").onclick=()=>{const b=$("#slideshow-toggle");if(slideshowTimer){clearInterval(slideshowTimer);slideshowTimer=null;b.textContent="▶ Trình chiếu";$("#slideshow-hint").textContent="Đã dừng trình chiếu";return}if(!galleryItems.length)return;slideshowEffect=["fade","slide","zoom","wipe"][Math.floor(Math.random()*4)];let i=0;b.textContent="Ⅱ Dừng trình chiếu";$("#slideshow-hint").textContent="Hiệu ứng: "+slideshowEffect.toUpperCase();const show=()=>{const item=galleryItems[i%galleryItems.length];openLightbox(item.id);$("#lb-stage").classList.remove("effect-fade","effect-slide","effect-zoom","effect-wipe");$("#lb-stage").classList.add("effect-"+slideshowEffect);i++};show();slideshowTimer=setInterval(show,4000)};
+}
+async function loadHeroSlides(){
+ if(!sb)return;const {data,error}=await sb.from("hero_slides").select("id,title,image_url,sort_order,is_active").eq("is_active",true).order("sort_order",{ascending:true});if(error)return;heroSlides=data||[];renderHero();
+}
+function renderHero(){const box=$("#hero-slider");if(!box)return;if(!heroSlides.length){box.innerHTML='<div class="hero-placeholder"><span>♡</span><strong>Bé Ken</strong><small>365 ngày yêu thương</small><em>Gia đình có thể chọn ảnh banner trong Quản trị</em></div>';$("#hero-dots").innerHTML="";return;}heroIndex=heroIndex%heroSlides.length;const x=heroSlides[heroIndex];box.innerHTML=`<img class="hero-slide-image" src="${esc(x.image_url)}" alt="${esc(x.title||"Bé Ken")}"><div class="hero-slide-caption">${esc(x.title||"Bé Ken")}</div>`;$("#hero-dots").innerHTML=heroSlides.map((_,i)=>`<button class="hero-dot ${i===heroIndex?"active":""}" data-hero-dot="${i}" aria-label="Ảnh ${i+1}"></button>`).join("");box.querySelector("img").classList.add("effect-"+["fade","slide","zoom","wipe"][Math.floor(Math.random()*4)]);$("#hero-dots").querySelectorAll("button").forEach(b=>b.onclick=()=>{heroIndex=Number(b.dataset.heroDot);renderHero();resetHeroTimer()});}
+function resetHeroTimer(){if(heroTimer)clearInterval(heroTimer);if(heroSlides.length>1)heroTimer=setInterval(()=>{heroIndex=(heroIndex+1)%heroSlides.length;renderHero()},5000)}
+function initHero(){$("#hero-prev").onclick=()=>{if(heroSlides.length){heroIndex=(heroIndex-1+heroSlides.length)%heroSlides.length;renderHero();resetHeroTimer()}};$("#hero-next").onclick=()=>{if(heroSlides.length){heroIndex=(heroIndex+1)%heroSlides.length;renderHero();resetHeroTimer()}};}
+
 function candle(){
  const flame=$("#flame"), light=$("#light-btn"), blow=$("#blow-btn"), touch=$("#touch-btn"), status=$("#candle-status");
  let lit=false;
@@ -97,7 +122,7 @@ function candle(){
 function celebrate(){const box=$("#confetti");box.innerHTML="";for(let i=0;i<48;i++){const el=document.createElement("i");el.style.left=(Math.random()*100)+"%";el.style.top=(Math.random()*25)+"%";el.style.animationDelay=(Math.random()*.45)+"s";el.style.transform=`rotate(${Math.random()*180}deg)`;box.append(el)}}
 function adminUI(){
  const root=$("#admin-root");
- root.innerHTML=`<div class="admin"><p class="eyebrow">FAMILY CMS · VERSION 2.3</p><h2>Quản trị hành trình Bé Ken</h2><div id="admin-auth"></div><div id="admin-panel"></div></div>`;
+ root.innerHTML=`<div class="admin"><p class="eyebrow">FAMILY CMS · VERSION 2.5</p><h2>Quản trị hành trình Bé Ken</h2><div id="admin-auth"></div><div id="admin-panel"></div></div>`;
  if(!sb){$("#admin-auth").innerHTML='<p class="empty">Chưa cấu hình Supabase. Mở config.js và nhập Project URL cùng anon key.</p>';return;}
  $("#admin-auth").innerHTML=`<div class="row2"><div><label>Email quản trị</label><input id="adm-email" type="email" autocomplete="username"></div><div><label>Mật khẩu</label><input id="adm-pass" type="password" autocomplete="current-password"></div></div><button class="primary" id="adm-login">Đăng nhập</button><button class="secondary" id="adm-logout">Đăng xuất</button><p id="adm-msg" class="status"></p>`;
  $("#adm-login").onclick=async()=>{const {data,error}=await sb.auth.signInWithPassword({email:$("#adm-email").value,password:$("#adm-pass").value});if(error){$("#adm-msg").textContent=error.message;return;}await verifyAdmin();};
@@ -112,8 +137,8 @@ async function verifyAdmin(){
 }
 async function adminPanel(){
  const panel=$("#admin-panel");
- panel.innerHTML=`<div class="admin-tabs"><button class="secondary active" data-tab="timeline">Timeline 365 ngày</button><button class="secondary" data-tab="videos">Video</button><button class="secondary" data-tab="all">Toàn bộ media</button><button class="secondary" data-tab="music">♫ Nhạc nền</button></div><div id="admin-content"></div>`;
- panel.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{panel.querySelectorAll("[data-tab]").forEach(x=>x.classList.remove("active"));b.classList.add("active");b.dataset.tab==="music"?renderMusicAdmin():renderAdmin(b.dataset.tab)});
+ panel.innerHTML=`<div class="admin-tabs"><button class="secondary active" data-tab="timeline">Timeline 365 ngày</button><button class="secondary" data-tab="videos">Video</button><button class="secondary" data-tab="all">Toàn bộ media</button><button class="secondary" data-tab="music">♫ Nhạc nền</button><button class="secondary" data-tab="banner">Banner trang chủ</button></div><div id="admin-content"></div>`;
+ panel.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{panel.querySelectorAll("[data-tab]").forEach(x=>x.classList.remove("active"));b.classList.add("active");b.dataset.tab==="music"?renderMusicAdmin():b.dataset.tab==="banner"?renderBannerAdmin():renderAdmin(b.dataset.tab)});
  renderAdmin("timeline");
 }
 async function fetchAdmin(){const {data,error}=await sb.from("media_assets").select("*").order("sort_order").order("created_at");if(error)throw error;return data||[]}
@@ -199,6 +224,15 @@ async function editMedia(x,tab){
  const {error}=await sb.from("media_assets").update({title,caption,sort_order:order,milestone_date:date||null}).eq("id",x.id);
  if(error)alert(error.message);else{await loadMedia();renderAdmin(tab)}
 }
+async function renderBannerAdmin(){
+ const c=$("#admin-content");c.innerHTML='<p class="muted">Đang tải ảnh…</p>';const [{data:slides,error:se},{data:imgs,error:ie}]=await Promise.all([sb.from("hero_slides").select("*").order("sort_order"),sb.from("media_assets").select("id,title,public_url,is_published").eq("media_type","image").eq("is_published",true).order("created_at",{ascending:false})]);
+ if(se){c.innerHTML=`<div class="empty">Chưa có bảng hero_slides. Hãy chạy SQL v2.5. ${esc(se.message)}</div>`;return}if(ie){c.textContent=ie.message;return}
+ c.innerHTML=`<h3>Thêm ảnh từ thư viện</h3><form id="banner-form"><label>Chọn ảnh</label><select id="banner-media" required>${imgs.map(x=>`<option value="${x.id}">${esc(x.title)}</option>`).join("")}</select><div class="row2"><div><label>Tiêu đề hiển thị</label><input id="banner-title" placeholder="Bé Ken"></div><div><label>Thứ tự</label><input id="banner-order" type="number" value="10"></div></div><button class="primary">Thêm vào banner</button></form><p class="muted">Có thể dùng ảnh đã tải trong thư viện. Muốn thêm ảnh mới, hãy tải ảnh ở tab Toàn bộ media trước.</p><h3>Danh sách banner (${slides.length})</h3><div class="admin-list">${slides.map(x=>`<div class="admin-item"><img src="${esc(x.image_url)}"><div><strong>${esc(x.title||"Bé Ken")}</strong><small>Thứ tự: ${x.sort_order} · ${x.is_active?"Đang hiển thị":"Đang ẩn"}</small></div><div><button class="secondary" data-banner-toggle="${x.id}">${x.is_active?"Ẩn":"Hiện"}</button><button class="secondary" data-banner-edit="${x.id}">Sửa thứ tự</button><button class="secondary" data-banner-del="${x.id}">Xóa</button></div></div>`).join("")||'<div class="empty">Chưa có ảnh banner.</div>'}</div>`;
+ c.querySelector("#banner-form").onsubmit=async e=>{e.preventDefault();const img=imgs.find(x=>x.id===c.querySelector("#banner-media").value);if(!img)return;const {error}=await sb.from("hero_slides").insert({media_asset_id:img.id,title:c.querySelector("#banner-title").value.trim()||img.title,image_url:img.public_url,sort_order:Number(c.querySelector("#banner-order").value)||10,is_active:true});if(error)alert(error.message);else{await loadHeroSlides();renderBannerAdmin();}};
+ c.querySelectorAll("[data-banner-toggle]").forEach(b=>b.onclick=async()=>{const x=slides.find(v=>v.id===b.dataset.bannerToggle);const {error}=await sb.from("hero_slides").update({is_active:!x.is_active}).eq("id",x.id);if(error)alert(error.message);else{await loadHeroSlides();renderBannerAdmin()}});
+ c.querySelectorAll("[data-banner-del]").forEach(b=>b.onclick=async()=>{if(!confirm("Xóa ảnh khỏi danh sách banner? File ảnh trong thư viện vẫn được giữ."))return;const {error}=await sb.from("hero_slides").delete().eq("id",b.dataset.bannerDel);if(error)alert(error.message);else{await loadHeroSlides();renderBannerAdmin()}});
+ c.querySelectorAll("[data-banner-edit]").forEach(b=>b.onclick=async()=>{const x=slides.find(v=>v.id===b.dataset.bannerEdit);const n=Number(prompt("Thứ tự hiển thị:",x.sort_order));if(!Number.isFinite(n))return;const {error}=await sb.from("hero_slides").update({sort_order:n}).eq("id",x.id);if(error)alert(error.message);else{await loadHeroSlides();renderBannerAdmin()}});
+}
 async function renderMusicAdmin(){
  const c=$("#admin-content");c.innerHTML='<p class="muted">Đang tải danh sách nhạc…</p>';
  const {data:rows,error}=await sb.from("music_tracks").select("*").order("sort_order",{ascending:true}).order("created_at",{ascending:true});
@@ -245,6 +279,6 @@ function downloadJSON(data){const blob=new Blob([JSON.stringify({exported_at:new
 $("#admin-open").onclick=()=>{$("#admin-modal").hidden=false;adminUI()};
 $("#admin-close").onclick=()=>$("#admin-modal").hidden=true;
 $("#admin-modal").addEventListener("click",e=>{if(e.target.id==="admin-modal")e.currentTarget.hidden=true});
-candle();initMusicPlayer();loadMedia();loadMusic();
+candle();initMusicPlayer();initGallery();initHero();loadMedia();loadMusic();loadHeroSlides();
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 })();

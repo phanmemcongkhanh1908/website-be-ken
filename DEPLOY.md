@@ -1,10 +1,8 @@
-# Triển khai Bé Ken v2.3
-1. Giải nén toàn bộ gói và tải các tệp trong thư mục này lên thư mục gốc của GitHub Pages.
-2. Cập nhật `config.js` bằng Supabase Project URL và anon/publishable key.
-3. Trong Supabase SQL Editor, chạy toàn bộ `supabase-schema-v2.3.sql`.
-4. Tạo tài khoản admin trong Authentication > Users và thêm UUID vào `public.admin_users` như hướng dẫn README.
-5. Mở trang, đăng nhập CMS, thêm nhạc tại tab **♫ Nhạc nền**.
-6. Kiểm tra website qua HTTPS. Không đưa service_role key vào mã nguồn trình duyệt.
-
-
-Phiên bản 2.4 không yêu cầu thay đổi schema Supabase so với v2.3. Chỉ cần cập nhật các tệp website lên GitHub Pages.
+# Triển khai Bé Ken v2.5
+1. Sao lưu repository và cấu hình `config.js`.
+2. Giải nén ZIP, chép toàn bộ nội dung thư mục website vào thư mục gốc repository GitHub Pages.
+3. Giữ nguyên `config.js` đã cấu hình; không đưa service_role/secret key vào frontend.
+4. Mở Supabase SQL Editor, chạy `supabase-schema-v2.5.sql`. Script dùng `create table if not exists` và thêm bảng `hero_slides`, không xóa dữ liệu hiện hữu.
+5. Commit/push lên nhánh `main`, chờ GitHub Pages deploy.
+6. Mở trang bằng Ctrl+Shift+R; tải ảnh vào Toàn bộ media, sau đó vào Banner trang chủ để chọn ảnh.
+7. Kiểm tra Lightbox, 4 chế độ album, video, nhạc và quyền quản trị.

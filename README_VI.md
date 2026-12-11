@@ -1,4 +1,4 @@
-# BÉ KEN — WEBSITE & CMS 2.2
+# BÉ KEN — WEBSITE & CMS 2.5
 
 ## 1. Thành phần
 - Website responsive, tiếng Việt, timeline 365 ngày, album ảnh, nhiều video.
@@ -10,7 +10,7 @@
 
 ## 2. Cấu hình Supabase
 1. Tạo project tại https://supabase.com/.
-2. Mở SQL Editor, chạy toàn bộ `supabase-schema-v2.3.sql`.
+2. Mở SQL Editor, chạy toàn bộ `supabase-schema-v2.5.sql`.
 3. Authentication → Users → Add user, tạo tài khoản gia đình.
 4. Sao chép UUID của user, chạy:
    ```sql
@@ -68,7 +68,7 @@ Service worker cache vỏ giao diện và tệp tĩnh. Dữ liệu Supabase và 
 - Quản trị viên đăng nhập CMS, chọn tab **♫ Nhạc nền** để tải MP3/M4A/OGG/WAV/AAC, đặt tên, nghệ sĩ, thứ tự phát và trạng thái công khai/ẩn. Có thể sửa thông tin, ẩn/hiện hoặc xóa bài nhạc.
 - Người xem dùng thanh điều khiển cố định ở góc dưới: bật/tắt, chọn bài, chuyển bài trước/sau và chỉnh âm lượng. Khi hết bài, danh sách tự chuyển bài tiếp theo.
 - Website ghi nhớ lựa chọn bật/tắt và bài đang chọn trên trình duyệt của người xem.
-- Trình duyệt hiện đại thường chặn autoplay có tiếng. Vì vậy, nếu người xem đã bật nhạc ở lần trước, trang sẽ chờ lần chạm/phím đầu tiên của họ rồi mới thử phát; người xem luôn có thể bật bằng nút ♫.
+- Website thử autoplay ở âm lượng 10% mỗi lần mở trang, trừ khi người xem đã chủ động tắt nhạc. Nếu trình duyệt chặn autoplay có tiếng, trang sẽ thử phát lại sau tương tác đầu tiên; người xem luôn có thể bật bằng nút ♫.
 - Khi người xem phát video trong trang, nhạc nền tạm dừng để tránh chồng âm.
 - Chạy `supabase-schema-v2.3.sql` trong Supabase SQL Editor để tạo bảng danh sách nhạc và cập nhật MIME cho bucket `ken-media`.
 - Chỉ tải lên tệp nhạc mà gia đình có quyền sử dụng/phát công khai.
@@ -83,3 +83,18 @@ Service worker cache vỏ giao diện và tệp tĩnh. Dữ liệu Supabase và 
 - Các mục tải lên hỗ trợ chọn nhiều tệp cùng lúc hoặc kéo thả nhiều tệp.
 - Khi tải nhiều tệp, tiêu đề mặc định lấy từ tên tệp; ngày/nhãn/chú thích áp dụng chung theo biểu mẫu (chú thích chỉ áp dụng nếu tải một tệp).
 - Thứ tự phát/hiển thị tăng theo bước 10 từ số thứ tự bắt đầu.
+
+
+## Tính năng mới v2.5
+- Album hỗ trợ Grid, List, Thumb và Masonry; lựa chọn được lưu trong trình duyệt.
+- Nhấn ảnh để mở Lightbox; hỗ trợ ảnh/video, điều hướng bằng nút và phím mũi tên, ESC để đóng, vuốt trên điện thoại và zoom ảnh.
+- Trình chiếu album với hiệu ứng Fade, Slide, Zoom hoặc Wipe được chọn ngẫu nhiên khi bắt đầu.
+- Banner trang chủ dùng ảnh từ thư viện media; quản trị thêm, ẩn/hiện, đổi thứ tự và xóa slide trong tab Banner trang chủ.
+- Nhạc nền thử autoplay khi mở trang ở âm lượng mặc định 10%; nếu trình duyệt chặn, nhạc được thử lại sau tương tác đầu tiên. Người dùng có thể tắt nhạc; lựa chọn tắt được lưu.
+
+## Cập nhật Supabase v2.5
+Chạy `supabase-schema-v2.5.sql` trong SQL Editor. File này giữ lại các bảng và chính sách v2.3/v2.4, đồng thời tạo bảng `hero_slides`. Không xóa hoặc tạo lại bảng `media_assets`, `music_tracks` hay `admin_users`.
+Banner chỉ tham chiếu ảnh đã công khai trong thư viện media. Trước tiên tải ảnh lên tab Toàn bộ media, sau đó chọn ảnh trong tab Banner trang chủ.
+
+## Autoplay và giới hạn trình duyệt
+Website tự thử phát nhạc với âm lượng 10%. Trình duyệt có thể chặn autoplay có âm thanh; khi đó người xem cần tương tác lần đầu. Đây là giới hạn chính sách trình duyệt, không thể khắc phục bằng mã website.

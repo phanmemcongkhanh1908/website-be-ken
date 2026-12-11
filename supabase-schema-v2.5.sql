@@ -128,3 +128,26 @@ update storage.buckets set public=true, file_size_limit=52428800,
  'video/mp4','video/webm','video/quicktime','audio/mpeg','audio/mp4',
  'audio/aac','audio/ogg','audio/wav','audio/webm','audio/x-m4a']
 where id='ken-media';
+
+
+-- v2.5: homepage hero/banner slideshow. Reuses public images already stored in media_assets.
+create table if not exists public.hero_slides (
+ id uuid primary key default gen_random_uuid(),
+ media_asset_id uuid references public.media_assets(id) on delete set null,
+ title text not null default '',
+ image_url text not null,
+ sort_order integer not null default 0,
+ is_active boolean not null default true,
+ created_at timestamptz not null default now(),
+ updated_at timestamptz not null default now()
+);
+create index if not exists hero_slides_active_order_idx on public.hero_slides(is_active, sort_order, created_at);
+alter table public.hero_slides enable row level security;
+drop policy if exists "public read active hero slides" on public.hero_slides;
+create policy "public read active hero slides" on public.hero_slides for select to anon, authenticated using (is_active = true or public.is_ken_admin());
+drop policy if exists "admin insert hero slides" on public.hero_slides;
+create policy "admin insert hero slides" on public.hero_slides for insert to authenticated with check (public.is_ken_admin());
+drop policy if exists "admin update hero slides" on public.hero_slides;
+create policy "admin update hero slides" on public.hero_slides for update to authenticated using (public.is_ken_admin()) with check (public.is_ken_admin());
+drop policy if exists "admin delete hero slides" on public.hero_slides;
+create policy "admin delete hero slides" on public.hero_slides for delete to authenticated using (public.is_ken_admin());
